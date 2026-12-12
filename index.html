@@ -115,13 +115,14 @@
     .review-correct { border-left: 5px solid var(--green); background: #f0fdf4; }
     .review-wrong { border-left: 5px solid #dc2626; background: #fef2f2; }
     .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+    .status-note { color: #b91c1c; font-size: 0.88rem; font-weight: 600; margin-top: 0.6rem; min-height: 1.2rem; }
     footer { text-align: center; padding: 1rem; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <header>
     <h1>VISHWAROOP CONSTITUTION OLYMPIAD</h1>
-    <p>Preparation Portal • Learn • Practice • Excel</p>
+    <p>Preparation Portal &bull; Learn &bull; Practice &bull; Excel</p>
   </header>
 
   <div class="container">
@@ -142,19 +143,20 @@
         <option value="Class 8">Class 8</option>
         <option value="Class 9">Class 9</option>
         <option value="Class 10">Class 10</option>
-        <option value="Class 11-12">Class 11–12</option>
+        <option value="Class 11-12">Class 11&ndash;12</option>
       </select>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-top:0.5rem;">
-        <button class="btn btn-success" onclick="startQuiz()">Start Practice Quiz</button>
-        <button class="btn btn-secondary btn-sm" onclick="toggleAdminPrompt()">Organizer Dashboard</button>
+        <button type="button" id="start-quiz-btn" class="btn btn-success">Start Practice Quiz</button>
+        <button type="button" id="admin-btn" class="btn btn-secondary btn-sm">Organizer Dashboard</button>
       </div>
+      <div id="form-status" class="status-note"></div>
 
       <div id="admin-login" class="hidden" style="margin-top:1.25rem; padding-top:1rem; border-top:1px dashed #cbd5e1;">
         <label for="admin-pin">Enter Organizer PIN</label>
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <input type="password" id="admin-pin" placeholder="Enter PIN" style="margin:0;" />
-          <button class="btn btn-sm" onclick="verifyAdmin()">Unlock</button>
+          <button type="button" id="unlock-admin-btn" class="btn btn-sm">Unlock</button>
         </div>
         <p id="pin-error" style="color:#dc2626; font-size:0.85rem; margin-top:0.4rem;" class="hidden">Incorrect PIN.</p>
       </div>
@@ -172,9 +174,9 @@
       <div id="options-box"></div>
 
       <div class="nav-row">
-        <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()">Previous</button>
-        <button class="btn" id="next-btn" onclick="nextQuestion()">Next</button>
-        <button class="btn btn-saffron" onclick="submitQuiz()">Submit Quiz</button>
+        <button type="button" class="btn btn-secondary" id="prev-btn">Previous</button>
+        <button type="button" class="btn" id="next-btn">Next</button>
+        <button type="button" class="btn btn-saffron" id="submit-quiz-btn">Submit Quiz</button>
       </div>
 
       <div style="margin-top:1.25rem; border-top:1px solid var(--border); padding-top:0.75rem;">
@@ -188,13 +190,13 @@
       <h2 style="color:var(--navy); margin-bottom:0.5rem;">Quiz Completed!</h2>
       <p id="result-summary" style="font-size:1.05rem; margin-bottom:1rem;"></p>
       <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:1.25rem;">
-        <button class="btn btn-success" onclick="copyWhatsAppScore()">Copy Score for WhatsApp</button>
-        <button class="btn btn-secondary" onclick="restartHome()">Back to Home</button>
+        <button type="button" class="btn btn-success" id="copy-score-btn">Copy Score for WhatsApp</button>
+        <button type="button" class="btn btn-secondary" id="home-from-result-btn">Back to Home</button>
       </div>
       <p id="copy-toast" style="color:var(--green); font-weight:600; font-size:0.9rem; margin-bottom:1rem;" class="hidden">
         Copied! Paste it into your WhatsApp group.
       </p>
-      <h3 style="color:var(--navy); margin-bottom:0.75rem;">Answer Key & Explanations</h3>
+      <h3 style="color:var(--navy); margin-bottom:0.75rem;">Answer Key &amp; Explanations</h3>
       <div id="review-list"></div>
     </div>
 
@@ -202,19 +204,19 @@
     <div id="admin-screen" class="card hidden">
       <div class="topbar">
         <h2 style="color:var(--navy);">Organizer Dashboard</h2>
-        <button class="btn btn-secondary btn-sm" onclick="restartHome()">Exit Dashboard</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="exit-admin-btn">Exit Dashboard</button>
       </div>
 
       <div class="tabs">
-        <button class="btn btn-sm" onclick="switchAdminTab('scores')">Scores & Leaderboard</button>
-        <button class="btn btn-sm btn-secondary" onclick="switchAdminTab('questions')">Manage Questions</button>
+        <button type="button" class="btn btn-sm" id="tab-scores-btn">Scores &amp; Leaderboard</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="tab-questions-btn">Manage Questions</button>
       </div>
 
       <div id="tab-scores">
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
-          <button class="btn btn-success btn-sm" onclick="copyLeaderboard()">Copy Top 10 for WhatsApp</button>
-          <button class="btn btn-sm" onclick="downloadCSV()">Download CSV</button>
-          <button class="btn btn-danger btn-sm" onclick="clearScores()">Clear Local Scores</button>
+          <button type="button" class="btn btn-success btn-sm" id="copy-lb-btn">Copy Top 10 for WhatsApp</button>
+          <button type="button" class="btn btn-sm" id="download-csv-btn">Download CSV</button>
+          <button type="button" class="btn btn-danger btn-sm" id="clear-scores-btn">Clear Local Scores</button>
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -247,312 +249,404 @@
         </select>
         <input type="text" id="new-exp" placeholder="Short explanation" />
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
-          <button class="btn btn-success btn-sm" onclick="addQuestion()">Add Question</button>
-          <button class="btn btn-secondary btn-sm" onclick="resetQuestions()">Reset Default 15 Questions</button>
+          <button type="button" class="btn btn-success btn-sm" id="add-q-btn">Add Question</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="reset-q-btn">Reset Default 15 Questions</button>
         </div>
         <div id="admin-q-list"></div>
       </div>
     </div>
   </div>
 
-  <footer>Vishwaroop Constitution Olympiad • Peer Study Group Practice Portal</footer>
+  <footer>Vishwaroop Constitution Olympiad &bull; Peer Study Group Practice Portal</footer>
 
   <script>
-    const DEFAULT_QUESTIONS = [
-      { q: "On which date was the Constitution of India adopted by the Constituent Assembly?", options: ["26 January 1950", "26 November 1949", "15 August 1947", "24 January 1950"], answer: 1, exp: "Adopted on 26 November 1949 (celebrated as Samvidhan Divas) and enforced on 26 January 1950." },
-      { q: "Who served as the Chairman of the Drafting Committee of the Indian Constitution?", options: ["Dr. Rajendra Prasad", "B.N. Rau", "Dr. B.R. Ambedkar", "Jawaharlal Nehru"], answer: 2, exp: "Dr. B.R. Ambedkar chaired the 7-member Drafting Committee." },
-      { q: "Which Constitutional Amendment added the words 'Socialist', 'Secular', and 'Integrity' to the Preamble?", options: ["42nd Amendment (1976)", "44th Amendment (1978)", "86th Amendment (2002)", "1st Amendment (1951)"], answer: 0, exp: "The 42nd Amendment Act of 1976 inserted these three terms into the Preamble." },
-      { q: "Which Article is described by Dr. B.R. Ambedkar as the 'Heart and Soul' of the Constitution?", options: ["Article 14", "Article 19", "Article 21A", "Article 32"], answer: 3, exp: "Article 32 grants the Right to Constitutional Remedies to move the Supreme Court." },
-      { q: "Abolition of Untouchability is guaranteed under which Article of the Indian Constitution?", options: ["Article 15", "Article 16", "Article 17", "Article 18"], answer: 2, exp: "Article 17 abolishes untouchability and forbids its practice in any form." },
-      { q: "How many Fundamental Duties are currently listed in Part IVA (Article 51A) of the Constitution?", options: ["10", "11", "12", "9"], answer: 1, exp: "Originally 10 duties were added in 1976; the 11th duty was added by the 86th Amendment (2002)." },
-      { q: "What is the official ratio of the Length to the Width of the National Flag of India?", options: ["2 : 1", "3 : 2", "4 : 3", "5 : 3"], answer: 1, exp: "Under the Flag Code of India, the National Flag is rectangular with a length-to-width ratio of 3:2." },
-      { q: "From which Upanishad is the national motto 'Satyameva Jayate' inscribed below the National Emblem taken?", options: ["Katha Upanishad", "Chandogya Upanishad", "Mundaka Upanishad", "Brihadaranyaka Upanishad"], answer: 2, exp: "'Satyameva Jayate' (Truth Alone Triumphs) comes from the Mundaka Upanishad." },
-      { q: "What is the formal playing time of the full version of India's National Anthem, 'Jana Gana Mana'?", options: ["45 seconds", "50 seconds", "52 seconds", "60 seconds"], answer: 2, exp: "The full version of Jana Gana Mana takes approximately 52 seconds to play." },
-      { q: "Which is the first month of the Indian National Calendar based on the Saka Era?", options: ["Vaishakha", "Chaitra", "Kartika", "Phalguna"], answer: 1, exp: "Chaitra is the first month of the Saka calendar, adopted on 22 March 1957." },
-      { q: "Who is the ex-officio Chairman of the Rajya Sabha (Council of States)?", options: ["The President of India", "The Prime Minister", "The Vice-President of India", "The Speaker of Lok Sabha"], answer: 2, exp: "Under Article 64, the Vice-President of India is the ex-officio Chairman of the Rajya Sabha." },
-      { q: "What is the minimum age required to become a member of the Lok Sabha?", options: ["21 years", "25 years", "30 years", "35 years"], answer: 1, exp: "Article 84 sets 25 years as the minimum age for Lok Sabha and 30 years for Rajya Sabha." },
-      { q: "Who decides whether a Bill in Parliament is a Money Bill or not?", options: ["The President", "The Finance Minister", "The Speaker of the Lok Sabha", "The Chief Justice of India"], answer: 2, exp: "Under Article 110(3), the decision of the Speaker of the Lok Sabha is final." },
-      { q: "Which Schedule of the Indian Constitution lists the 22 officially recognized languages?", options: ["Seventh Schedule", "Eighth Schedule", "Ninth Schedule", "Tenth Schedule"], answer: 1, exp: "The Eighth Schedule enumerates the 22 official languages of India." },
-      { q: "On which date did the Constituent Assembly adopt the National Flag of India?", options: ["22 July 1947", "15 August 1947", "26 November 1949", "24 January 1950"], answer: 0, exp: "The Constituent Assembly adopted the National Flag on 22 July 1947." }
-    ];
+    (function() {
+      const DEFAULT_QUESTIONS = [
+        { q: "On which date was the Constitution of India adopted by the Constituent Assembly?", options: ["26 January 1950", "26 November 1949", "15 August 1947", "24 January 1950"], answer: 1, exp: "Adopted on 26 November 1949 (celebrated as Samvidhan Divas) and enforced on 26 January 1950." },
+        { q: "Who served as the Chairman of the Drafting Committee of the Indian Constitution?", options: ["Dr. Rajendra Prasad", "B.N. Rau", "Dr. B.R. Ambedkar", "Jawaharlal Nehru"], answer: 2, exp: "Dr. B.R. Ambedkar chaired the 7-member Drafting Committee." },
+        { q: "Which Constitutional Amendment added the words 'Socialist', 'Secular', and 'Integrity' to the Preamble?", options: ["42nd Amendment (1976)", "44th Amendment (1978)", "86th Amendment (2002)", "1st Amendment (1951)"], answer: 0, exp: "The 42nd Amendment Act of 1976 inserted these three terms into the Preamble." },
+        { q: "Which Article is described by Dr. B.R. Ambedkar as the 'Heart and Soul' of the Constitution?", options: ["Article 14", "Article 19", "Article 21A", "Article 32"], answer: 3, exp: "Article 32 grants the Right to Constitutional Remedies to move the Supreme Court." },
+        { q: "Abolition of Untouchability is guaranteed under which Article of the Indian Constitution?", options: ["Article 15", "Article 16", "Article 17", "Article 18"], answer: 2, exp: "Article 17 abolishes untouchability and forbids its practice in any form." },
+        { q: "How many Fundamental Duties are currently listed in Part IVA (Article 51A) of the Constitution?", options: ["10", "11", "12", "9"], answer: 1, exp: "Originally 10 duties were added in 1976; the 11th duty was added by the 86th Amendment (2002)." },
+        { q: "What is the official ratio of the Length to the Width of the National Flag of India?", options: ["2 : 1", "3 : 2", "4 : 3", "5 : 3"], answer: 1, exp: "Under the Flag Code of India, the National Flag is rectangular with a length-to-width ratio of 3:2." },
+        { q: "From which Upanishad is the national motto 'Satyameva Jayate' inscribed below the National Emblem taken?", options: ["Katha Upanishad", "Chandogya Upanishad", "Mundaka Upanishad", "Brihadaranyaka Upanishad"], answer: 2, exp: "'Satyameva Jayate' (Truth Alone Triumphs) comes from the Mundaka Upanishad." },
+        { q: "What is the formal playing time of the full version of India's National Anthem, 'Jana Gana Mana'?", options: ["45 seconds", "50 seconds", "52 seconds", "60 seconds"], answer: 2, exp: "The full version of Jana Gana Mana takes approximately 52 seconds to play." },
+        { q: "Which is the first month of the Indian National Calendar based on the Saka Era?", options: ["Vaishakha", "Chaitra", "Kartika", "Phalguna"], answer: 1, exp: "Chaitra is the first month of the Saka calendar, adopted on 22 March 1957." },
+        { q: "Who is the ex-officio Chairman of the Rajya Sabha (Council of States)?", options: ["The President of India", "The Prime Minister", "The Vice-President of India", "The Speaker of Lok Sabha"], answer: 2, exp: "Under Article 64, the Vice-President of India is the ex-officio Chairman of the Rajya Sabha." },
+        { q: "What is the minimum age required to become a member of the Lok Sabha?", options: ["21 years", "25 years", "30 years", "35 years"], answer: 1, exp: "Article 84 sets 25 years as the minimum age for Lok Sabha and 30 years for Rajya Sabha." },
+        { q: "Who decides whether a Bill in Parliament is a Money Bill or not?", options: ["The President", "The Finance Minister", "The Speaker of the Lok Sabha", "The Chief Justice of India"], answer: 2, exp: "Under Article 110(3), the decision of the Speaker of the Lok Sabha is final." },
+        { q: "Which Schedule of the Indian Constitution lists the 22 officially recognized languages?", options: ["Seventh Schedule", "Eighth Schedule", "Ninth Schedule", "Tenth Schedule"], answer: 1, exp: "The Eighth Schedule enumerates the 22 official languages of India." },
+        { q: "On which date did the Constituent Assembly adopt the National Flag of India?", options: ["22 July 1947", "15 August 1947", "26 November 1949", "24 January 1950"], answer: 0, exp: "The Constituent Assembly adopted the National Flag on 22 July 1947." }
+      ];
 
-    const STORAGE_Q = "vco_questions_v1";
-    const STORAGE_SCORES = "vco_scores_v1";
-    const ORGANIZER_PIN = "1950";
+      const STORAGE_Q = "vco_questions_v1";
+      const STORAGE_SCORES = "vco_scores_v1";
+      const ORGANIZER_PIN = "1950";
 
-    let questions = JSON.parse(localStorage.getItem(STORAGE_Q)) || [...DEFAULT_QUESTIONS];
-    let currentIdx = 0;
-    let userAnswers = [];
-    let studentName = "";
-    let studentClass = "";
-    let timerInterval = null;
-    let secondsLeft = 900;
-    let startTime = 0;
-    let lastShareText = "";
+      let memoryQuestions = [...DEFAULT_QUESTIONS];
+      let memoryScores = [];
 
-    function saveQuestions() {
-      localStorage.setItem(STORAGE_Q, JSON.stringify(questions));
-    }
-
-    function getScores() {
-      return JSON.parse(localStorage.getItem(STORAGE_SCORES)) || [];
-    }
-
-    function saveScore(entry) {
-      const scores = getScores();
-      scores.push(entry);
-      scores.sort((a, b) => b.score - a.score || a.secondsTaken - b.secondsTaken);
-      localStorage.setItem(STORAGE_SCORES, JSON.stringify(scores));
-    }
-
-    function showScreen(id) {
-      ["start-screen", "quiz-screen", "result-screen", "admin-screen"].forEach(s => {
-        document.getElementById(s).classList.add("hidden");
-      });
-      document.getElementById(id).classList.remove("hidden");
-    }
-
-    function startQuiz() {
-      studentName = document.getElementById("student-name").value.trim();
-      studentClass = document.getElementById("student-class").value;
-      if (!studentName || !studentClass) {
-        alert("Please enter your full name and select your class.");
-        return;
+      function loadQuestions() {
+        try {
+          const raw = localStorage.getItem(STORAGE_Q);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        return [...memoryQuestions];
       }
-      if (questions.length === 0) {
-        alert("No questions available. Ask the organizer to add questions.");
-        return;
-      }
-      currentIdx = 0;
-      userAnswers = new Array(questions.length).fill(null);
-      secondsLeft = questions.length * 60;
-      startTime = Date.now();
-      document.getElementById("student-tag").textContent = `${studentName} (${studentClass})`;
-      showScreen("quiz-screen");
-      renderQuestion();
-      startTimer();
-    }
 
-    function startTimer() {
-      clearInterval(timerInterval);
-      updateTimerUI();
-      timerInterval = setInterval(() => {
-        secondsLeft--;
-        updateTimerUI();
-        if (secondsLeft <= 0) {
-          clearInterval(timerInterval);
-          submitQuiz(true);
+      function saveQuestions(list) {
+        memoryQuestions = [...list];
+        try { localStorage.setItem(STORAGE_Q, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function getScores() {
+        try {
+          const raw = localStorage.getItem(STORAGE_SCORES);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [...memoryScores];
+      }
+
+      function saveScore(entry) {
+        const scores = getScores();
+        scores.push(entry);
+        scores.sort((a, b) => b.score - a.score || a.secondsTaken - b.secondsTaken);
+        memoryScores = scores;
+        try { localStorage.setItem(STORAGE_SCORES, JSON.stringify(scores)); } catch (e) {}
+      }
+
+      let questions = loadQuestions();
+      let currentIdx = 0;
+      let userAnswers = [];
+      let studentName = "";
+      let studentClass = "";
+      let timerInterval = null;
+      let secondsLeft = 900;
+      let startTime = 0;
+      let lastShareText = "";
+
+      function setStatus(msg) {
+        const el = document.getElementById("form-status");
+        if (el) el.textContent = msg || "";
+      }
+
+      function showScreen(id) {
+        ["start-screen", "quiz-screen", "result-screen", "admin-screen"].forEach(s => {
+          const el = document.getElementById(s);
+          if (el) el.classList.toggle("hidden", s !== id);
+        });
+      }
+
+      function startQuiz() {
+        setStatus("");
+        const nameInput = document.getElementById("student-name");
+        const classSelect = document.getElementById("student-class");
+        studentName = (nameInput ? nameInput.value : "").trim();
+        studentClass = classSelect ? classSelect.value : "";
+
+        if (!studentName && !studentClass) {
+          setStatus("Please enter your full name and select your class.");
+          return;
         }
-      }, 1000);
-    }
+        if (!studentName) {
+          setStatus("Please enter your full name.");
+          return;
+        }
+        if (!studentClass) {
+          setStatus("Please select your grade / class.");
+          return;
+        }
 
-    function updateTimerUI() {
-      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-      const s = String(secondsLeft % 60).padStart(2, "0");
-      document.getElementById("timer-display").textContent = `${m}:${s}`;
-    }
+        questions = loadQuestions();
+        if (!questions.length) {
+          questions = [...DEFAULT_QUESTIONS];
+        }
 
-    function renderQuestion() {
-      const item = questions[currentIdx];
-      document.getElementById("q-counter").textContent = `Question ${currentIdx + 1} / ${questions.length}`;
-      document.getElementById("q-text").textContent = `${currentIdx + 1}. ${item.q}`;
-
-      const box = document.getElementById("options-box");
-      box.innerHTML = "";
-      const labels = ["A", "B", "C", "D"];
-      item.options.forEach((opt, i) => {
-        const div = document.createElement("div");
-        div.className = "option" + (userAnswers[currentIdx] === i ? " selected" : "");
-        div.innerHTML = `<strong>${labels[i]}.</strong> <span>${opt}</span>`;
-        div.onclick = () => {
-          userAnswers[currentIdx] = i;
-          renderQuestion();
-        };
-        box.appendChild(div);
-      });
-
-      document.getElementById("prev-btn").disabled = currentIdx === 0;
-      document.getElementById("next-btn").disabled = currentIdx === questions.length - 1;
-      renderPalette();
-    }
-
-    function renderPalette() {
-      const pal = document.getElementById("palette");
-      pal.innerHTML = "";
-      questions.forEach((_, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "p-btn" + (userAnswers[idx] !== null ? " answered" : "") + (idx === currentIdx ? " current" : "");
-        btn.textContent = idx + 1;
-        btn.onclick = () => { currentIdx = idx; renderQuestion(); };
-        pal.appendChild(btn);
-      });
-    }
-
-    function prevQuestion() { if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
-    function nextQuestion() { if (currentIdx < questions.length - 1) { currentIdx++; renderQuestion(); } }
-
-    function submitQuiz(auto = false) {
-      if (!auto && !confirm("Are you sure you want to submit your quiz?")) return;
-      clearInterval(timerInterval);
-      const secondsTaken = Math.max(1, Math.round((Date.now() - startTime) / 1000));
-      let score = 0;
-      questions.forEach((q, idx) => { if (userAnswers[idx] === q.answer) score++; });
-
-      const mins = Math.floor(secondsTaken / 60);
-      const secs = secondsTaken % 60;
-      const timeStr = `${mins}m ${secs}s`;
-
-      saveScore({ name: studentName, grade: studentClass, score, total: questions.length, secondsTaken, timeStr, date: new Date().toLocaleDateString() });
-
-      document.getElementById("result-summary").innerHTML =
-        `<strong>${studentName}</strong> (${studentClass}) — You scored <strong>${score} / ${questions.length}</strong> in <strong>${timeStr}</strong>.`;
-
-      lastShareText = `🇮🇳 *Vishwaroop Constitution Olympiad Practice Quiz*
-👤 Name: ${studentName} (${studentClass})
-🏆 Score: ${score}/${questions.length}
-⏱️ Time: ${timeStr}`;
-
-      const review = document.getElementById("review-list");
-      review.innerHTML = "";
-      const labels = ["A", "B", "C", "D"];
-      questions.forEach((q, idx) => {
-        const chosen = userAnswers[idx];
-        const isRight = chosen === q.answer;
-        const div = document.createElement("div");
-        div.className = "review-item " + (isRight ? "review-correct" : "review-wrong");
-        div.innerHTML = `
-          <div><strong>Q${idx + 1}:</strong> ${q.q}</div>
-          <div style="font-size:0.9rem; margin-top:0.3rem;">
-            Your Answer: <strong>${chosen !== null ? labels[chosen] + ". " + q.options[chosen] : "Not Answered"}</strong> |
-            Correct: <strong>${labels[q.answer]}. ${q.options[q.answer]}</strong>
-          </div>
-          <div style="font-size:0.85rem; color:#334155; margin-top:0.25rem;"><em>${q.exp || ""}</em></div>
-        `;
-        review.appendChild(div);
-      });
-
-      document.getElementById("copy-toast").classList.add("hidden");
-      showScreen("result-screen");
-    }
-
-    function copyWhatsAppScore() {
-      navigator.clipboard.writeText(lastShareText).then(() => {
-        document.getElementById("copy-toast").classList.remove("hidden");
-      });
-    }
-
-    function restartHome() {
-      clearInterval(timerInterval);
-      showScreen("start-screen");
-    }
-
-    function toggleAdminPrompt() {
-      document.getElementById("admin-login").classList.toggle("hidden");
-    }
-
-    function verifyAdmin() {
-      const pin = document.getElementById("admin-pin").value;
-      if (pin === ORGANIZER_PIN) {
-        document.getElementById("pin-error").classList.add("hidden");
-        document.getElementById("admin-pin").value = "";
-        showScreen("admin-screen");
-        renderScoresTable();
-        renderAdminQuestions();
-      } else {
-        document.getElementById("pin-error").classList.remove("hidden");
+        currentIdx = 0;
+        userAnswers = new Array(questions.length).fill(null);
+        secondsLeft = questions.length * 60;
+        startTime = Date.now();
+        document.getElementById("student-tag").textContent = studentName + " (" + studentClass + ")";
+        showScreen("quiz-screen");
+        renderQuestion();
+        startTimer();
       }
-    }
 
-    function switchAdminTab(tab) {
-      document.getElementById("tab-scores").classList.toggle("hidden", tab !== "scores");
-      document.getElementById("tab-questions").classList.toggle("hidden", tab !== "questions");
-    }
+      function startTimer() {
+        clearInterval(timerInterval);
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          secondsLeft--;
+          updateTimerUI();
+          if (secondsLeft <= 0) {
+            clearInterval(timerInterval);
+            submitQuiz(true);
+          }
+        }, 1000);
+      }
 
-    function renderScoresTable() {
-      const tbody = document.getElementById("scores-tbody");
-      const scores = getScores();
-      tbody.innerHTML = scores.length ? "" : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No local attempts recorded on this browser yet.</td></tr>`;
-      scores.forEach((s, i) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td>#${i + 1}</td><td>${s.name}</td><td>${s.grade}</td><td><strong>${s.score}/${s.total}</strong></td><td>${s.timeStr}</td>`;
-        tbody.appendChild(tr);
-      });
-    }
+      function updateTimerUI() {
+        const m = String(Math.floor(Math.max(0, secondsLeft) / 60)).padStart(2, "0");
+        const s = String(Math.max(0, secondsLeft) % 60).padStart(2, "0");
+        document.getElementById("timer-display").textContent = m + ":" + s;
+      }
 
-    function copyLeaderboard() {
-      const scores = getScores().slice(0, 10);
-      if (!scores.length) return alert("No scores recorded yet.");
-      let msg = "🏆 *Vishwaroop Constitution Olympiad – Top Scores*
+      function renderQuestion() {
+        const item = questions[currentIdx];
+        document.getElementById("q-counter").textContent = "Question " + (currentIdx + 1) + " / " + questions.length;
+        document.getElementById("q-text").textContent = (currentIdx + 1) + ". " + item.q;
+
+        const box = document.getElementById("options-box");
+        box.innerHTML = "";
+        const labels = ["A", "B", "C", "D"];
+        item.options.forEach((opt, i) => {
+          const div = document.createElement("div");
+          div.className = "option" + (userAnswers[currentIdx] === i ? " selected" : "");
+          div.innerHTML = "<strong>" + labels[i] + ".</strong> <span>" + opt + "</span>";
+          div.addEventListener("click", () => {
+            userAnswers[currentIdx] = i;
+            renderQuestion();
+          });
+          box.appendChild(div);
+        });
+
+        document.getElementById("prev-btn").disabled = currentIdx === 0;
+        document.getElementById("next-btn").disabled = currentIdx === questions.length - 1;
+        renderPalette();
+      }
+
+      function renderPalette() {
+        const pal = document.getElementById("palette");
+        pal.innerHTML = "";
+        questions.forEach((_, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "p-btn" + (userAnswers[idx] !== null ? " answered" : "") + (idx === currentIdx ? " current" : "");
+          btn.textContent = String(idx + 1);
+          btn.addEventListener("click", () => {
+            currentIdx = idx;
+            renderQuestion();
+          });
+          pal.appendChild(btn);
+        });
+      }
+
+      function submitQuiz(auto = false) {
+        clearInterval(timerInterval);
+        const secondsTaken = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+        let score = 0;
+        questions.forEach((q, idx) => { if (userAnswers[idx] === q.answer) score++; });
+
+        const mins = Math.floor(secondsTaken / 60);
+        const secs = secondsTaken % 60;
+        const timeStr = mins + "m " + secs + "s";
+
+        saveScore({
+          name: studentName,
+          grade: studentClass,
+          score,
+          total: questions.length,
+          secondsTaken,
+          timeStr,
+          date: new Date().toLocaleDateString()
+        });
+
+        document.getElementById("result-summary").innerHTML =
+          "<strong>" + studentName + "</strong> (" + studentClass + ") &mdash; You scored <strong>" + score + " / " + questions.length + "</strong> in <strong>" + timeStr + "</strong>.";
+
+        lastShareText = "*Vishwaroop Constitution Olympiad Practice Quiz*
+Name: " + studentName + " (" + studentClass + ")
+Score: " + score + "/" + questions.length + "
+Time: " + timeStr;
+
+        const review = document.getElementById("review-list");
+        review.innerHTML = "";
+        const labels = ["A", "B", "C", "D"];
+        questions.forEach((q, idx) => {
+          const chosen = userAnswers[idx];
+          const isRight = chosen === q.answer;
+          const div = document.createElement("div");
+          div.className = "review-item " + (isRight ? "review-correct" : "review-wrong");
+          const chosenText = chosen !== null ? (labels[chosen] + ". " + q.options[chosen]) : "Not Answered";
+          div.innerHTML =
+            "<div><strong>Q" + (idx + 1) + ":</strong> " + q.q + "</div>" +
+            "<div style='font-size:0.9rem; margin-top:0.3rem;'>Your Answer: <strong>" + chosenText + "</strong> | Correct: <strong>" + labels[q.answer] + ". " + q.options[q.answer] + "</strong></div>" +
+            "<div style='font-size:0.85rem; color:#334155; margin-top:0.25rem;'><em>" + (q.exp || "") + "</em></div>";
+          review.appendChild(div);
+        });
+
+        document.getElementById("copy-toast").classList.add("hidden");
+        showScreen("result-screen");
+      }
+
+      function copyText(text, onDone) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        if (onDone) onDone();
+      }
+
+      function restartHome() {
+        clearInterval(timerInterval);
+        setStatus("");
+        showScreen("start-screen");
+      }
+
+      function toggleAdminPrompt() {
+        document.getElementById("admin-login").classList.toggle("hidden");
+      }
+
+      function verifyAdmin() {
+        const pin = document.getElementById("admin-pin").value;
+        if (pin === ORGANIZER_PIN) {
+          document.getElementById("pin-error").classList.add("hidden");
+          document.getElementById("admin-pin").value = "";
+          showScreen("admin-screen");
+          renderScoresTable();
+          renderAdminQuestions();
+        } else {
+          document.getElementById("pin-error").classList.remove("hidden");
+        }
+      }
+
+      function switchAdminTab(tab) {
+        document.getElementById("tab-scores").classList.toggle("hidden", tab !== "scores");
+        document.getElementById("tab-questions").classList.toggle("hidden", tab !== "questions");
+      }
+
+      function renderScoresTable() {
+        const tbody = document.getElementById("scores-tbody");
+        const scores = getScores();
+        tbody.innerHTML = scores.length ? "" : "<tr><td colspan='5' style='text-align:center;color:var(--muted);'>No local attempts recorded on this browser yet.</td></tr>";
+        scores.forEach((s, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = "<td>#" + (i + 1) + "</td><td>" + s.name + "</td><td>" + s.grade + "</td><td><strong>" + s.score + "/" + s.total + "</strong></td><td>" + s.timeStr + "</td>";
+          tbody.appendChild(tr);
+        });
+      }
+
+      function copyLeaderboard() {
+        const scores = getScores().slice(0, 10);
+        if (!scores.length) return setStatus("No scores recorded yet.");
+        let msg = "*Vishwaroop Constitution Olympiad - Top Scores*
 
 ";
-      scores.forEach((s, i) => {
-        msg += `${i + 1}. ${s.name} (${s.grade}) — ${s.score}/${s.total} (${s.timeStr})
-`;
-      });
-      navigator.clipboard.writeText(msg).then(() => alert("Leaderboard copied for WhatsApp!"));
-    }
+        scores.forEach((s, i) => {
+          msg += (i + 1) + ". " + s.name + " (" + s.grade + ") - " + s.score + "/" + s.total + " (" + s.timeStr + ")
+";
+        });
+        copyText(msg, () => {});
+      }
 
-    function downloadCSV() {
-      const scores = getScores();
-      if (!scores.length) return alert("No scores to download.");
-      const rows = [["Rank", "Name", "Class", "Score", "Total", "Time", "Date"]];
-      scores.forEach((s, i) => rows.push([i + 1, `"${s.name}"`, s.grade, s.score, s.total, s.timeStr, s.date]));
-      const csv = rows.map(r => r.join(",")).join("
+      function downloadCSV() {
+        const scores = getScores();
+        if (!scores.length) return;
+        const rows = [["Rank", "Name", "Class", "Score", "Total", "Time", "Date"]];
+        scores.forEach((s, i) => rows.push([i + 1, '"' + s.name + '"', s.grade, s.score, s.total, s.timeStr, s.date]));
+        const csv = rows.map(r => r.join(",")).join("
 ");
-      const blob = new Blob([csv], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "vishwaroop-olympiad-scores.csv";
-      a.click();
-    }
+        const blob = new Blob([csv], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "vishwaroop-olympiad-scores.csv";
+        a.click();
+      }
 
-    function clearScores() {
-      if (confirm("Clear all scores saved in this browser?")) {
-        localStorage.removeItem(STORAGE_SCORES);
+      function clearScores() {
+        memoryScores = [];
+        try { localStorage.removeItem(STORAGE_SCORES); } catch (e) {}
         renderScoresTable();
       }
-    }
 
-    function renderAdminQuestions() {
-      const list = document.getElementById("admin-q-list");
-      list.innerHTML = "";
-      questions.forEach((q, idx) => {
-        const div = document.createElement("div");
-        div.style.cssText = "padding:0.65rem; border:1px solid var(--border); border-radius:8px; margin-bottom:0.5rem; display:flex; justify-content:space-between; gap:0.5rem; align-items:center;";
-        div.innerHTML = `<span style="font-size:0.9rem;"><strong>Q${idx + 1}:</strong> ${q.q}</span>
-          <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${idx})">Delete</button>`;
-        list.appendChild(div);
-      });
-    }
+      function renderAdminQuestions() {
+        const list = document.getElementById("admin-q-list");
+        list.innerHTML = "";
+        questions.forEach((q, idx) => {
+          const div = document.createElement("div");
+          div.style.cssText = "padding:0.65rem; border:1px solid var(--border); border-radius:8px; margin-bottom:0.5rem; display:flex; justify-content:space-between; gap:0.5rem; align-items:center;";
+          const span = document.createElement("span");
+          span.style.fontSize = "0.9rem";
+          span.innerHTML = "<strong>Q" + (idx + 1) + ":</strong> " + q.q;
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => {
+            questions.splice(idx, 1);
+            saveQuestions(questions);
+            renderAdminQuestions();
+          });
+          div.appendChild(span);
+          div.appendChild(delBtn);
+          list.appendChild(div);
+        });
+      }
 
-    function addQuestion() {
-      const q = document.getElementById("new-q").value.trim();
-      const o0 = document.getElementById("new-o0").value.trim();
-      const o1 = document.getElementById("new-o1").value.trim();
-      const o2 = document.getElementById("new-o2").value.trim();
-      const o3 = document.getElementById("new-o3").value.trim();
-      const ans = parseInt(document.getElementById("new-ans").value, 10);
-      const exp = document.getElementById("new-exp").value.trim();
-      if (!q || !o0 || !o1 || !o2 || !o3) return alert("Fill in the question and all 4 options.");
-      questions.push({ q, options: [o0, o1, o2, o3], answer: ans, exp });
-      saveQuestions();
-      ["new-q", "new-o0", "new-o1", "new-o2", "new-o3", "new-exp"].forEach(id => document.getElementById(id).value = "");
-      renderAdminQuestions();
-    }
-
-    function deleteQuestion(idx) {
-      questions.splice(idx, 1);
-      saveQuestions();
-      renderAdminQuestions();
-    }
-
-    function resetQuestions() {
-      if (confirm("Reset back to the original 15 questions?")) {
-        questions = [...DEFAULT_QUESTIONS];
-        saveQuestions();
+      function addQuestion() {
+        const q = document.getElementById("new-q").value.trim();
+        const o0 = document.getElementById("new-o0").value.trim();
+        const o1 = document.getElementById("new-o1").value.trim();
+        const o2 = document.getElementById("new-o2").value.trim();
+        const o3 = document.getElementById("new-o3").value.trim();
+        const ans = parseInt(document.getElementById("new-ans").value, 10);
+        const exp = document.getElementById("new-exp").value.trim();
+        if (!q || !o0 || !o1 || !o2 || !o3) return;
+        questions.push({ q, options: [o0, o1, o2, o3], answer: ans, exp });
+        saveQuestions(questions);
+        ["new-q", "new-o0", "new-o1", "new-o2", "new-o3", "new-exp"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
         renderAdminQuestions();
       }
-    }
+
+      function resetQuestions() {
+        questions = [...DEFAULT_QUESTIONS];
+        saveQuestions(questions);
+        renderAdminQuestions();
+      }
+
+      document.getElementById("start-quiz-btn").addEventListener("click", startQuiz);
+      document.getElementById("admin-btn").addEventListener("click", toggleAdminPrompt);
+      document.getElementById("unlock-admin-btn").addEventListener("click", verifyAdmin);
+      document.getElementById("prev-btn").addEventListener("click", () => {
+        if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+      });
+      document.getElementById("next-btn").addEventListener("click", () => {
+        if (currentIdx < questions.length - 1) { currentIdx++; renderQuestion(); }
+      });
+      document.getElementById("submit-quiz-btn").addEventListener("click", () => submitQuiz(false));
+      document.getElementById("copy-score-btn").addEventListener("click", () => {
+        copyText(lastShareText, () => {
+          document.getElementById("copy-toast").classList.remove("hidden");
+        });
+      });
+      document.getElementById("home-from-result-btn").addEventListener("click", restartHome);
+      document.getElementById("exit-admin-btn").addEventListener("click", restartHome);
+      document.getElementById("tab-scores-btn").addEventListener("click", () => switchAdminTab("scores"));
+      document.getElementById("tab-questions-btn").addEventListener("click", () => switchAdminTab("questions"));
+      document.getElementById("copy-lb-btn").addEventListener("click", copyLeaderboard);
+      document.getElementById("download-csv-btn").addEventListener("click", downloadCSV);
+      document.getElementById("clear-scores-btn").addEventListener("click", clearScores);
+      document.getElementById("add-q-btn").addEventListener("click", addQuestion);
+      document.getElementById("reset-q-btn").addEventListener("click", resetQuestions);
+    })();
   </script>
 </body>
 </html>
